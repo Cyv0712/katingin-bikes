@@ -51,6 +51,8 @@ export const bikeImageProps = (bike, sizes) =>
 
 // How wide the bike card photo is drawn: 2 columns on phones, 3 on tablets, 4 on desktop
 export const CARD_SIZES = '(max-width: 767.98px) 50vw, (max-width: 1199.98px) 33vw, 25vw';
+// The Inventory list-view thumbnail: 88px wide on phones, 112px from tablet up
+export const ROW_SIZES = '(max-width: 767.98px) 88px, 112px';
 // The four hero tiles on Home (not shown below 768px): two across the page up to 991px, then a column beside the headline
 export const HERO_TILE_SIZES = '(max-width: 991.98px) 45vw, 20vw';
 
