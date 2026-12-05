@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useLocation, Link, Navigate } from 'react-router-dom';
 import { Carousel, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { ArrowLeft, Banknote, Bookmark, Calendar, Route, Check, Circle, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Banknote, Bookmark, Calendar, Route, Circle, MessageCircle } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import Seo from '../seo/Seo';
 import { bikeMeta, pageUrl } from '../seo/meta';
@@ -28,21 +28,6 @@ const getImages = (bike) => {
 const GALLERY_SIZES = '(max-width: 991.98px) 100vw, 55vw';
 const THUMB_SIZES = '(max-width: 991.98px) 25vw, 10vw';
 const THUMB_OPTIONS = { widths: [240, 480], original: false };
-
-const INCLUDED = [
-  {
-    title: '100-point inspection',
-    body: 'Checked by certified technicians before the unit enters our showroom.',
-  },
-  {
-    title: 'Complete OR/CR papers',
-    body: 'Authentic registration, with hassle-free transfer assistance.',
-  },
-  {
-    title: 'Full bike history',
-    body: 'We disclose the complete history and true odometer reading. No hidden issues.',
-  },
-];
 
 // Convert newline-separated condition notes into a bullet list
 const renderIssues = (text) => {
@@ -390,24 +375,11 @@ const BikeDetailsContent = ({ id, slugAndId }) => {
                 </Link>
               </p>
             )}
-
-            <h2 className="kb-h3 mt-5 mb-3">Unit overview and condition</h2>
-            {renderIssues(bike.description)}
           </div>
 
           <div>
-            <h2 className="kb-h3 mb-4">Included with every unit</h2>
-            <div className="d-flex flex-column gap-3">
-              {INCLUDED.map((item) => (
-                <div className="moto-card kb-check-card" key={item.title}>
-                  <Check size={24} strokeWidth={1.75} aria-hidden="true" />
-                  <div>
-                    <div className="kb-h4">{item.title}</div>
-                    <p>{item.body}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <h2 className="kb-h3 mb-4">Unit overview and condition</h2>
+            {renderIssues(bike.description)}
           </div>
         </div>
       </section>
