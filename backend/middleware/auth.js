@@ -61,6 +61,10 @@ const authMiddleware = (req, res, next) => {
       throw new Error('JWT_SECRET is not configured');
     }
     const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    // A validly signed token isn't enough: it must be an admin session
+    if (decoded.role !== 'admin') {
+      return res.status(401).json({ message: 'Invalid or expired token' });
+    }
     req.user = decoded;
     next();
   } catch (err) {

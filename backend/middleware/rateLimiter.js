@@ -15,6 +15,7 @@ const globalLimiter = rateLimit({
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 5,
+  skipSuccessfulRequests: true, // only wrong guesses count, so the owner's own logins never lock them out
   standardHeaders: true,
   legacyHeaders: false,
   message: {
