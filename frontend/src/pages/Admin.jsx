@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Table, Form, Modal, Row, Col } from 'react-bootstrap';
-import { Trash, Plus, Bike, Banknote, LogOut, Check, Database, Lock, ShieldAlert, Eye, EyeOff, Pencil, Search, Bookmark } from 'lucide-react';
+import { Trash, Plus, Bike, LogOut, Check, Database, Lock, ShieldAlert, Eye, EyeOff, Pencil, Search, Bookmark } from 'lucide-react';
 import { apiUrl, toAbsoluteUploadUrl } from '../config/api';
 import { Helmet } from 'react-helmet-async';
 
@@ -460,9 +460,8 @@ const Admin = () => {
     const availableBikes = bikes.filter(b => b.status === 'Available');
     const soldBikes = bikes.filter(b => b.status === 'Sold');
     const count = availableBikes.length;
-    const totalInventoryValue = availableBikes.reduce((sum, b) => sum + parsePrice(b.price), 0);
     const totalIncome = soldBikes.reduce((sum, b) => sum + parsePrice(b.price), 0);
-    return { count, totalInventoryValue, totalIncome, availableBikes, soldBikes };
+    return { count, totalIncome, availableBikes, soldBikes };
   }, [bikes]);
 
   const filteredBikes = useMemo(() => {
@@ -578,12 +577,6 @@ const Admin = () => {
               label: 'Units in stock',
               value: stats.count,
               sub: 'Operational units available',
-            },
-            {
-              icon: <Banknote size={28} strokeWidth={1.75} className="text-accent" aria-hidden="true" />,
-              label: 'Total asset value',
-              value: `₱${stats.totalInventoryValue.toLocaleString()}`,
-              sub: 'Inventory liquidity valuation',
             },
           ].map((card) => (
             <Col md={6} key={card.label}>
