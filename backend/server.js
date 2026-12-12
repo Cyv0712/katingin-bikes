@@ -10,12 +10,22 @@ const dotenv = require('dotenv');
 const dns = require('dns');
 const multer = require('multer');
 const { createVariantMiddleware } = require('./utils/imageVariants');
+const { validateSecurityConfig } = require('./utils/securityConfig');
 
 // Force Node.js to resolve IPv4 addresses first. This prevents ETIMEDOUT fetch errors
 // in container/cloud environments (like Render) that do not have fully routed IPv6 networks.
 dns.setDefaultResultOrder('ipv4first');
 
 dotenv.config();
+
+if (process.env.NODE_ENV === 'production') {
+  const problems = validateSecurityConfig();
+  if (problems.length) {
+    console.error('FATAL ERROR: refusing to start with weak admin security settings:');
+    problems.forEach((p) => console.error(`  - ${p}`));
+    process.exit(1);
+  }
+}
 
 if (!process.env.JWT_SECRET) {
   if (process.env.NODE_ENV === 'production') {
