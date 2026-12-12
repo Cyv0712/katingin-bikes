@@ -108,10 +108,10 @@ const EMPTY_FORM = {
 };
 
 const Admin = () => {
-  // Persist auth across hot-reloads using sessionStorage (expires when tab is closed)
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    () => sessionStorage.getItem('adminAuth') === 'true'
-  );
+  // Whether we're logged in is decided by the server (/api/auth/me checks the HttpOnly
+  // cookie), never by anything stored in the browser, which a visitor can edit.
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [bikes, setBikes] = useState([]);
@@ -150,6 +150,15 @@ const Admin = () => {
   };
 
   useEffect(() => {
+    let cancelled = false;
+    fetch(apiUrl('/api/auth/me'), { credentials: 'include' })
+      .then((res) => { if (!cancelled) setIsAuthenticated(res.ok); })
+      .catch(() => { if (!cancelled) setIsAuthenticated(false); })
+      .finally(() => { if (!cancelled) setCheckingSession(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (isAuthenticated) fetchBikes();
   }, [isAuthenticated]);
@@ -165,7 +174,6 @@ const Admin = () => {
       });
       const data = await res.json();
       if (res.ok) {
-        sessionStorage.setItem('adminAuth', 'true');
         setIsAuthenticated(true);
       } else {
         alert(`ACCESS DENIED: ${data.message || 'Incorrect credentials.'}`);
@@ -185,13 +193,11 @@ const Admin = () => {
     } catch (err) {
       console.error('Logout request failed:', err);
     }
-    sessionStorage.removeItem('adminAuth');
     setIsAuthenticated(false);
     setPassword('');
   };
 
   const handleUnauthorized = () => {
-    sessionStorage.removeItem('adminAuth');
     setIsAuthenticated(false);
     setPassword('');
     alert('Session expired. Please log in again.');
@@ -473,6 +479,19 @@ const Admin = () => {
       )
     );
   }, [view, stats, searchQuery]);
+
+  // ── Waiting for the server to say whether we have a session (no login flash) ──
+  if (checkingSession) {
+    return (
+      <div className="container d-flex align-items-center justify-content-center" style={{ minHeight: '80vh' }}>
+        <Helmet>
+          <title>Katingin Bikes - Admin</title>
+          <meta name="robots" content="noindex, nofollow" />
+        </Helmet>
+        <span className="kb-caption" role="status">Checking session…</span>
+      </div>
+    );
+  }
 
   // ── Login Screen ──
   if (!isAuthenticated) {
